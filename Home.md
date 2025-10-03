@@ -1336,5 +1336,161 @@ EnhancedVolcano(res,                                  # data to plot
 ```
 ![](https://github.com/bcfgothenburg/Images/blob/master/masters_rna_28_2022.png)
 
+
+# ID mapping
+
+Different programs prefer different annotation identifiers. Our data is annotated with the gene ``symbol``. For the following exercises we need to change that to the ``entrez ID`` so let´s use the ``AnnotationDbi`` to do the annotation:
+
+
+```r
+# Installing AnnotationDbi
+# BiocManager::install("AnnotationDbi")
+
+# Loading AnnotationDbi
+library(AnnotationDbi)
+
+# Adding entrez id as an extra column
+res$entrez <- mapIds(org.Hs.eg.db,        
+                     keys    = row.names(res), 
+                     column  = "ENTREZID", 
+                     keytype = "SYMBOL")
+
+head(res)
+```
+
+<details>
+  <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+
+```
+            baseMean log2FoldChange     lfcSE        stat
+WASH7P     67.203529     0.04007269 0.2978377  0.13454539
+MIR6859-1   9.853639     0.10833982 0.7756060  0.13968410
+AL627309.7 42.703556    -0.04152576 0.7635039 -0.05438841
+AL627309.8 36.545260    -0.19776336 0.8294208 -0.23843551
+AL627309.5 19.409275    -0.19343763 0.6184701 -0.31276796
+FO538757.1 87.863796    -0.26871845 0.3189023 -0.84263572
+              pvalue      padj        de nolabel    entrez
+WASH7P     0.8929713 0.9770008 no change      NA    653635
+MIR6859-1  0.8889096 0.9766949 no change      NA 102466751
+AL627309.7 0.9566257 0.9896494 no change      NA      <NA>
+AL627309.8 0.8115433 0.9581304 no change      NA      <NA>
+AL627309.5 0.7544570 0.9422520 no change      NA      <NA>
+FO538757.1 0.3994322 0.8016662 no change      NA      <NA>
+```
+</details>
+
+>Q9. What percentage of genes were you able to annotate with an ENTREZID? 
+
+<!--
+table(is.na(res$entrez))
+
+FALSE  TRUE 
+17511  5026 
+> dim(res)
+[1] 22537     9
+> 17511  /22537 
+[1] 0.776989
+-->
+
+# ReactomePA
+
+Another way to look at the function of our genes, is by using [ReactomePA](https://bioconductor.org/packages/release/bioc/html/ReactomePA.html). This R package provides functions for pathway analysis based on the REACTOME pathway database. It implements enrichment analysis, gene set enrichment analysis and several functions for visualization.
+
+
+First we need to select the significant genes and then run the analysis:
+
+
+```r
+# Selecting significant genes 
+res_sig <- res[ which(res$padj < 0.05), ]
+res_sig
+
+# Installing ReactomePA
+# BiocManager::install("ReactomePA")
+
+# Loading ReactomePA
+library("ReactomePA")
+
+# Enrichment test
+res_sig_ePA <- enrichPathway(gene         = res_sig$entrez, 
+                             pvalueCutoff = 0.1,
+                             readable     = TRUE)
+
+res_sig_ePA
+```
+
+
+<details>
+  <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+
+```
+#
+# over-representation test
+#
+#...@organism 	 human 
+#...@ontology 	 Reactome 
+#...@keytype 	 ENTREZID 
+#...@gene 	 chr [1:332] "55966" "3604" "26270" "55092" NA "1188" ...
+#...pvalues adjusted by 'BH' with cutoff <0.1 
+#...6 enriched terms found
+'data.frame':	6 obs. of  9 variables:
+ $ ID         : chr  "R-HSA-877300" "R-HSA-3000157" "R-HSA-1474244" "R-HSA-381426" ...
+ $ Description: chr  "Interferon gamma signaling" "Laminin interactions" "Extracellular matrix organization" "Regulation of Insulin-like Growth Factor (IGF) transport and uptake by Insulin-like Growth Factor Binding Proteins (IGFBPs)" ...
+ $ GeneRatio  : chr  "9/202" "5/202" "15/202" "9/202" ...
+ $ BgRatio    : chr  "92/10899" "30/10899" "300/10899" "125/10899" ...
+ $ pvalue     : num  4.97e-05 2.03e-04 4.63e-04 5.17e-04 6.84e-04 ...
+ $ p.adjust   : num  0.0315 0.0646 0.0821 0.0821 0.0868 ...
+ $ qvalue     : num  0.0291 0.0595 0.0757 0.0757 0.08 ...
+ $ geneID     : chr  "GBP3/GBP1/GBP4/GBP5/TRIM31/HLA-DRA/HLA-DRB1/CIITA/SOCS1" "COL7A1/LAMB2/LAMA4/LAMB1/COL4A6" "COL7A1/LAMB2/CD47/KDR/ADAM19/DST/LAMA4/ELN/LAMB1/COL4A6/COL22A1/ITGB7/LTBP2/FBN1/BMP7" "LAMB2/ENAM/LAMB1/PRSS23/IGF1/GAS6/FBN1/C3/APOL1" ...
+ $ Count      : int  9 5 15 9 3 8
+#...Citation
+  Guangchuang Yu, Qing-Yu He. ReactomePA: an R/Bioconductor package for
+  reactome pathway analysis and visualization. Molecular BioSystems
+  2016, 12(2):477-479 
+```
+</details>
+
+
+>Q10. How many significant genes are we selecting? Hint: use ``nrow(NAME_OF_THE_SIGNIFICANT_GENES_LIST)``
+
+>Q11. there is only one significant pathway, which one is it? Hint: use ``head(NAME_OF_THE_ENRICHMENT_RESULTS)``
+
+
+We can visualize these results in many ways. One is the ``barplot``:
+
+Let's start with the barplot:
+
+```r
+barplot(res_sig_ePA)
+
+```
+
+
+A similar plot is the ``dotplot``, it accepts all the arguments from the ``barplot``:
+
+```r
+dotplot(res_sig_ePA, showCategory=20)
+```
+
+
+The ``cnetplot`` is a gene-concept network that show potentially biological complexities (when a gene may belong to multiple annotation categories). The ``foldChange`` argument will add coloring of expression to our genes, while the ``showCategory`` argument will show you the number of enriched terms to display:
+
+
+```r
+# Selecting the fold changes, the function needs a list
+res_sig_fc = res_sig$log2FoldChange
+names(res_sig_fc) <- res_sig$entrez
+head(res_sig_fc)
+
+cnetplot(res_sig_ePA, 
+         foldChange = res_sig_fc)
+```
+When we have several categories, the ``emapplot`` can get quite busy. An alternative visualization is the ``heatplot``, a heatmap plot showing the different functional classifications:
+
+```r
+heatplot(res_sig_ePA,
+         foldChange = res_sig_fc)
+```
+
 </details>
 
