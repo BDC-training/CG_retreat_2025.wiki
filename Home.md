@@ -4,17 +4,9 @@ CG Retreat, 2025
 
 ---
 <p  align="center">
-<img src="https://github.com/BDC-training/images/blob/main/CG_ret_intro.png" width="40%"></p>
+<img src="https://github.com/BDC-training/images/blob/main/CG_ret_intro_2.png" width="80%"></p>
 
 ---
-
-# QC
-
-# Mapping
-
-# Counts
-
-# DE
 
 # The Data
 
@@ -25,27 +17,15 @@ Their entire data is available at GEO under [GSM5251610](https://www.ncbi.nlm.ni
 
 |Data|File|
 |--|--|
-| Raw data (complete dataset)     |``all_raw_data.html``  |
-| Aligned data (complete dataset) |``all_aligned_data.html`` |
-| Alignments (partial dataset)   | ``SRR14267546_chr18_star.bam``, ``SRR14267547_chr18_star.bam``, ``SRR14267548_chr18_star.bam``, ``SRR14267549_chr18_star.bam``|
-| Counts matrix (complete dataset) |``covid_counts.tsv``|
-| Metadata (complete dataset) | ``covid_metadata.tsv``|
+| Raw data (complete dataset)     |[``all_raw_data.html``](https://github.com/BDC-training/CG_retreat_2025/blob/main/all_raw_data.html) |
+| Aligned data (complete dataset) |[``all_aligned_data.html``](https://github.com/BDC-training/CG_retreat_2025/blob/main/all_aligned_data.html) |
+| Counts matrix (complete dataset) |[``covid_counts.tsv``](https://github.com/BDC-training/CG_retreat_2025/blob/main/covid_counts.tsv)|
+| Metadata (complete dataset) | [``covid_metadata.tsv``](https://github.com/BDC-training/CG_retreat_2025/blob/main/covid_metadata.tsv)|
 
 
-You find this files in CANVAS under the ``Expression analysis`` module:
+# Quality check with FastQC and MultiQC
 
-* ``RNAseq_alignments.zip``
-* ``MultiQC_expression.zip``
-* ``covid_counts.tsv``
-* ``covid_metadata.tsv``
-* ``GRCh38_90.bed``
- 
-
-# Sequencing data pre-processing
-
-## Quality check with FastQC and MultiQC
-
-As we have learnt, the first thing to do when you receive data is to check its quality. Then trim the data based on quality, and after inspection, map the reads to a reference genome.
+The first thing to do when you receive data is to check its quality. Then trim the data based on quality, and after inspection, map the reads to a reference genome.
 
 It is also important to get familiar with any extra information related to our data, what we call ``metadata``. Have a look at the sample information file ``covid_metadata.tsv``. There are 15 samples from adults and 6 from children, where 12 are males and 9 are females. This metadata will be important to assess any biases in the DE analysis.
 
@@ -191,41 +171,9 @@ and we see here that it is due to too short reads
 
 </details>
 
-# Gene counts
+# Alignment QC with RseQC
 
-
-For this part, you will be using [Galaxy](https://usegalaxy.eu/).
-
-* Log in into your account
-* Create a history called ``RNAseq practical``. You do this in the right ``History panel``.
-
-You will be analyzing only 4 of the 21 samples with data from chr18, since we just want to exemplify the workflow. The data was extracted from the complete alignments.
-
-
-## Upload your data
-
-* Click on ``Upload Data`` on the left menu
-* The ``Download from Disk or Web`` window will open
-* Click on ``Choose local file``
-* Select all of four **BAM** files
-* **Genome** --> ``Human Dec. 2013 (GRCh38/hg38) (hg38)``
-* Click on ``Start``
-
-   <details>
-     <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
-     <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_rna_2_2024.png" > 
-   </details>
-
-* Wait until the data has been uploaded
-  * You will see that both of your jobs were added on the ``History panel``
-<!--     <details>
-      <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
-      <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_rna_3_2022.png" width="20%"> 
-     </details>
--->
-
-## Alignment QC with RseQC
-
+For this part, only 4 of the 21 samples with data from chr18 were analyzed using Galaxy, as we just want to exemplify the workflow. The data was extracted from the complete alignments.
 
 [RSeQC](http://rseqc.sourceforge.net/) is a package that provides a number of useful modules to evaluate RNA-seq data. Here we will check:
 
@@ -235,109 +183,16 @@ You will be analyzing only 4 of the 21 samples with data from chr18, since we ju
 
 which will help us to correctly set the parameters when we do the gene counting. And then we'll gather results with ``MultiQC``.
 
-For most of these calculations we need a file describing the genes within our genome. This is usually a tab delimited file (``BED format``) with information about where the genes/exons are located. To make this quicker, use the ``hg38.90_chr18.bed`` which contains information only from chr18.
-
-* Click on ``Upload Data`` on the left menu
-* The ``Download from Disk or Web`` window will open
-* Click on ``Choose local file``
-* Select **hg38.90_chr18.bed** file
-* **Type** --> ``bed12``
-* **Genome** --> ``Human Dec. 2013 (GRCh38/hg38) (hg38)``
-* Click on ``Start``
-
-   <details>
-     <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
-      <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_rna_4_2024.png" > 
-   </details>
-
-
-### Read distribution
-
-* Search for ``Read Distribution``  in the ``Tools panel``
-* Click on the tool
-* Set the following parameters as indicated:
-   * **Input BAM/SAM file**
-      * Select the icon for ``Multiple datasets``
-      * Select all four alignments --> ``*chr18_star.bam``
-   * **Reference gene model** --> ``hg38.90_chr18.bed``
-   * Click **Run Tool**
-      <details>
-        <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
-        <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_rna_5_2024.png" > 
-      </details>
-
-
-### Gene body coverage
-
-* Search for ``Gene Body Coverage (BAM)``  in the ``Tools panel``
-* Click on the tool
-* Set the following parameters as indicated:
-
-  * **Run each sample separately, or combine mutiple samples into one plot** --> ``Combine multiple samples into a single plot``
-  * **Input .bam file(s)**
-      * Select the icon for ``Multiple datasets``
-      * Select all four alignments --> ``*chr18_star.bam``
-  * **Reference gene model** --> ``hg38.90_chr18.bed``
-  * Click **Run Tool**
-     <details>
-       <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
-       <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_rna_6_2024.png" > 
-       </details>
-
-### Infer experiment
-
-
-* Search for ``Infer experiment`` in the ``Tools panel``
-* Click on the tool
-* Set the following parameters as indicated:
-
-  * **Input BAM file**
-      * Select the icon for ``Multiple datasets``
-      * Select all four alignments --> ``*chr18_star.bam``
-  * **Reference gene model** --> ``hg38.90_chr18.bed``
-  * Click **Run Tool**
-     <details>
-       <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
-       <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_rna_7_2024.png" > 
-       </details>
-
-### Compiling results with MultiQC
-
-* Search for ``MultiQC`` in the ``Tools panel``
-* Click on the tool
-* Set the following parameters as indicated:
-
-  * **Which tool was used generate logs?** --> ``RSeQC``
-  * **RSeQC output** --> **Type of RSeQC output?** --> ``Read distribution``
-  * **RSeQC read distribution: stats output** --> all ``Read Distribution on data X and data X`` files<br><br>
-
-  * Click on **Insert RSeQC ouptut**
-  * **Type of RSeQC output?** --> ``Gene body coverage``
-  * **RSeQC gene body_coverage: stats file** --> ``Gene Body Coverage (BAM) on data X and data X, and others: stats (TXT)`` files<br><br>
-
-
-  * Click on **Insert RSeQC ouptut**
-  * **Type of RSeQC output?** --> ``Infer experiment``
-  * **RSeQC infer experiment: configuration output** --> all ``Infer Experiment on data X and data X: RNA-seq experiment configuration`` files<br><br>
-
-  * **Report title** --> ``Aligned data extra stats``
-  * **Custom comment** --> ``Aligned data extra stats``<br><br>
-
-  * Click **Run Tool**
-     <details>
-     <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
-       <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_rna_8_2024.png" > 
-      </details>
-
 >Q3. To which region are most of the reads mapping? Why?<br>
 What can you conclude frome the Gene body coverage plot? <br>
 Which library protocol was used for these samples (stranded, reverse stranded or unstranded)?
 
 <details>
   <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+<img src="https://github.com/bcfgothenburg/Images/blob/master/masters_rna_9_2022.png" > 
 
 ```{console}
-Our reads mapped mostrly towards introns. Depending on the
+Our reads mapped mostly towards introns. Depending on the
 protocol used, if we are using total RNA
 then we will be having immature transcripts and non-coding
 that are not really counted in RSeQC, alternatively maybe
@@ -353,59 +208,12 @@ reads were antisense. This is important to know for the
 counting process
 
 ```
-<img src="https://github.com/bcfgothenburg/Images/blob/master/masters_rna_9_2022.png" > 
 </details>
 
 
-## Gene count with featureCounts
+# Gene count with featureCounts
 
-Let's count the number of reads that are aligned towards the genes so we can assess gene expression. There are multiple tools to extract the gene counts, here we will be using [featureCounts](http://subread.sourceforge.net/).
-
-* Search for ``featureCounts``  in the ``Tools panel``
-* Click on the tool
-* Set the following parameters as indicated:
-
-   * **Alignment file**
-      * Select the icon for ``Multiple datasets``
-      * Select all four alignments --> ``*chr18_star.bam``
-   * **Specify strand information** --> ``Stranded (Reverse)``
-   * **Gene annotation file** --> ``featureCounts built-in``
-   * **Select built-in genome** --> ``hg38``
-   * **Does the input have read pairs?** --> ``Yes, paired-end and count them as 1 single fragment``
-   * **Read filtering options**
-      * **Minimum mapping quality per read** --> ``20``
-   * Click **Run Tool**
-
-      <details>
-       <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
-       <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_rna_10_2024.png" > 
-      </details>
-
-
-You will get 2 output files per sample:
-
-1. One labeled as **Counts**: ``featureCounts on data X: Counts``
-
-   * Click on the ``eye icon``<br>
-     This file contains all the genes and their corresponding counts (or expression values).<br>
-     Most are ceros because we only have data from chr18
-
-      <details>
-        <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
-       <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_rna_42.png"> 
-      </details>
-
-
-2. The second file is labeled as **Summary**: ``featureCounts on data X: Summary``
-
-   * Click on the ``eye icon``<br>
-     This file tells you how the different reads (or fragments in our case) were found according to the gene location.
-      <details>
-       <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
-       <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_rna_43.png" > 
-      </details>
-
-Remember, you can use ``MultiQC`` to gather this information and have an overall visual representation of all the samples.
+Now we count the number of reads that are aligned towards the genes so we can assess gene expression. There are multiple tools to extract the gene counts, here we used [featureCounts](http://subread.sourceforge.net/). Here the ``MultiQC`` report that gathers this information and have an overall visual representation of all the samples.
 
 <details>
   <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
@@ -413,98 +221,7 @@ Remember, you can use ``MultiQC`` to gather this information and have an overall
 </details>
 
 
-Now let's gather the information to create the count matrix, which will be the input in the DE analysis.
-
-
-* Search for ``Column Join on multiple datasets``  in the ``Tools panel``
-* Click on the tool
-* Set the following parameters as indicated:
-
-   * **Tabular files**
-      * Select the icon for ``Multiple datasets``
-      * Select all four Counts files --> ``featureCounts on data X: Counts``
-   * **Identifier column** --> ``1``
-   * **Number of header lines in each input file** --> ``1``
-   * **Add column name to header** --> ``No``
-   * Click **Run Tool**
-      <details>
-        <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
-        <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_rna_11_2024.png" > 
-      </details>
-
-The output file will look like:
-
-<img src="https://github.com/bcfgothenburg/Images/blob/master/masters_rna_12_2023.png" > <br>
-
-As you see, the identifiers of the genes are ENTREZ IDs. Let's change it to a more meaningful name (for us):
-
-
-* Search for ``annotateMyIDs``  in the ``Tools panel``
-* Click on the tool
-* Set the following parameters as indicated:
-
-   * **File with IDs** --> ``Column join on data X, data X, and others``
-   * **File has header?** --> ``Yes``
-   * **Organism** --> ``Human``
-   * **ID Type** --> ``Entrez``
-   * **Output columns** --> Select ``ENSEMBL``, ``ENTREZID`` and ``SYMBOL`` (just for demonstration purposes)
-   * Click **Run Tool**
-      <details>
-        <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
-        <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_rna_13_2024.png" >
-      </details>
-
-The output file will contain columns with different identifiers (the ones you chose).
-
-<details>
-  <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
-        <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_rna_14_2023.png" >
-</details>
-
-
-Now we need to merge both tables:
-
-* Search for ``Join two Datasets``  in the ``Tools panel``
-* Click on the tool
-* Set the following parameters as indicated:
-
-  * **Join** --> ``Column join on data X, data X, and others``
-  * **using column** --> ``Column: 1`` (GeneID column)
-  * **with** --> ``annotateMyIds on data X: Annotated IDS``
-  * **and column** --> ``Column 1`` (EntrezID)
-  * **Keep lines of first input that do not join with second input** --> ``Yes``
-  * **Keep lines of first input that are incomplete** --> ``No``
-  * **Fill empty columns** --> ``No``
-  * **Keep the header lines** --> ``Yes``
-  * Click **Execute**
-   <details>
-    <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
-    <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_rna_15_2024.png" >
-   </details>
-
-The output file will contain all columns from both tables.
-
-<details>
-  <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
-  <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_rna_16_2023.png" >
-</details>
-
-And finally, we select the important columns:
-
-* Search for ``Cut``  in the ``Tools panel``
-* Click on the tool
-* Set the following parameters as indicated:
-
-  * **Cut columns** --> ``c8,c2,c3,c4,c5``
-  * **Delimited by** --> ``Tab``
-  * **From** --> ``Join two Datasets on data X and data X``
-  * Click **Run Tool**
-   <details>
-    <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
-    <img src="https://github.com/bcfgothenburg/Images/blob/master/masters_rna_17_2024.png" >
-   </details>
-
-This last table is the input for the DE analysis, where each column is a sample, each row is a gene and each value is the expression value (raw counts).
+Now we gather the information to create the count matrix, where each column is a sample, each row is a gene and each value is the expression value (raw counts). This table is the input for the DE analysis. The output file will look like:
 
 <details>
   <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
