@@ -409,8 +409,9 @@ ggplot(sex, aes(x="", y=freq, fill=sex))+
   <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
 
 ```r
-# groupdistribution
-# Creating a data frame with frequenciesgroup <- data.frame(round(100*table(sampleInfo$group)/nrow(sampleInfo),2))
+# group distribution
+# Creating a data frame with frequencies
+group <- data.frame(round(100*table(sampleInfo$group)/nrow(sampleInfo),2))
 colnames(group) <- c("group","freq")
 group
 # Plotting pie chart
@@ -448,10 +449,8 @@ ggplot(sampleInfo, aes(x=age, fill=group)) +
 
 </details><br>
 
->Q5. Create a boxplot showing the age distribution per group. Use <br> ``ggplot(... , aes(x=... , y=...)) + geom_boxplot()`` <br> Replace the ``...`` for the data variable, the column you want in the x axis and the column you want in the y axis. You could have a look at [this tutorial](http://www.sthda.com/english/wiki/ggplot2-box-plot-quick-start-guide-r-software-and-data-visualization) if you need help.
+We can instead creat a boxplot showing the age distribution per group:
 
-<details>
-  <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
 
 ```r
 # age distribution
@@ -459,6 +458,9 @@ ggplot(sampleInfo,
        aes(x=group, y=age, fill=group)) +
        geom_boxplot()
 ```
+<details>
+  <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+
 
 ![](https://github.com/bcfgothenburg/Images/blob/master/masters_rna_21b_2023.png)
 
@@ -1336,8 +1338,17 @@ EnhancedVolcano(res,                                  # data to plot
 ```
 ![](https://github.com/bcfgothenburg/Images/blob/master/masters_rna_28_2022.png)
 
+</details>
 
-# ID mapping
+
+
+
+
+
+
+
+
+## ID mapping
 
 Different programs prefer different annotation identifiers. Our data is annotated with the gene ``symbol``. For the following exercises we need to change that to the ``entrez ID`` so let´s use the ``AnnotationDbi`` to do the annotation:
 
@@ -1345,9 +1356,11 @@ Different programs prefer different annotation identifiers. Our data is annotate
 ```r
 # Installing AnnotationDbi
 # BiocManager::install("AnnotationDbi")
+# BiocManager::install("org.Hs.eg.db")
 
 # Loading AnnotationDbi
 library(AnnotationDbi)
+library(org.Hs.eg.db)
 
 # Adding entrez id as an extra column
 res$entrez <- mapIds(org.Hs.eg.db,        
@@ -1362,20 +1375,25 @@ head(res)
   <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
 
 ```
-            baseMean log2FoldChange     lfcSE        stat
-WASH7P     67.203529     0.04007269 0.2978377  0.13454539
-MIR6859-1   9.853639     0.10833982 0.7756060  0.13968410
-AL627309.7 42.703556    -0.04152576 0.7635039 -0.05438841
-AL627309.8 36.545260    -0.19776336 0.8294208 -0.23843551
-AL627309.5 19.409275    -0.19343763 0.6184701 -0.31276796
-FO538757.1 87.863796    -0.26871845 0.3189023 -0.84263572
-              pvalue      padj        de nolabel    entrez
-WASH7P     0.8929713 0.9770008 no change      NA    653635
-MIR6859-1  0.8889096 0.9766949 no change      NA 102466751
-AL627309.7 0.9566257 0.9896494 no change      NA      <NA>
-AL627309.8 0.8115433 0.9581304 no change      NA      <NA>
-AL627309.5 0.7544570 0.9422520 no change      NA      <NA>
-FO538757.1 0.3994322 0.8016662 no change      NA      <NA>
+log2 fold change (MLE): condition pediatric vs adult 
+Wald test p-value: condition pediatric vs adult 
+DataFrame with 6 rows and 7 columns
+            baseMean log2FoldChange     lfcSE       stat    pvalue      padj
+           <numeric>      <numeric> <numeric>  <numeric> <numeric> <numeric>
+WASH7P      67.20353      0.0400727  0.297838  0.1345454  0.892971  0.977001
+MIR6859-1    9.85364      0.1083398  0.775606  0.1396841  0.888910  0.976695
+AL627309.7  42.70356     -0.0415258  0.763504 -0.0543884  0.956626  0.989649
+AL627309.8  36.54526     -0.1977634  0.829421 -0.2384355  0.811543  0.958130
+AL627309.5  19.40927     -0.1934376  0.618470 -0.3127680  0.754457  0.942252
+FO538757.1  87.86380     -0.2687185  0.318902 -0.8426357  0.399432  0.801666
+                entrez
+           <character>
+WASH7P          653635
+MIR6859-1    102466751
+AL627309.7          NA
+AL627309.8          NA
+AL627309.5          NA
+FO538757.1          NA
 ```
 </details>
 
@@ -1392,7 +1410,7 @@ FALSE  TRUE
 [1] 0.776989
 -->
 
-# ReactomePA
+## Functional analysis with ReactomePA
 
 Another way to look at the function of our genes, is by using [ReactomePA](https://bioconductor.org/packages/release/bioc/html/ReactomePA.html). This R package provides functions for pathway analysis based on the REACTOME pathway database. It implements enrichment analysis, gene set enrichment analysis and several functions for visualization.
 
@@ -1450,12 +1468,6 @@ res_sig_ePA
 ```
 </details>
 
-
->Q10. How many significant genes are we selecting? Hint: use ``nrow(NAME_OF_THE_SIGNIFICANT_GENES_LIST)``
-
->Q11. there is only one significant pathway, which one is it? Hint: use ``head(NAME_OF_THE_ENRICHMENT_RESULTS)``
-
-
 We can visualize these results in many ways. One is the ``barplot``:
 
 Let's start with the barplot:
@@ -1464,6 +1476,13 @@ Let's start with the barplot:
 barplot(res_sig_ePA)
 
 ```
+<details>
+  <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+
+![](https://github.com/BDC-training/images/blob/main/CG_ret_barplot.png)
+
+</details>
+
 
 
 A similar plot is the ``dotplot``, it accepts all the arguments from the ``barplot``:
@@ -1471,7 +1490,12 @@ A similar plot is the ``dotplot``, it accepts all the arguments from the ``barpl
 ```r
 dotplot(res_sig_ePA, showCategory=20)
 ```
+<details>
+  <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
 
+![](https://github.com/BDC-training/images/blob/main/CG_ret_dotplot.png)
+
+</details>
 
 The ``cnetplot`` is a gene-concept network that show potentially biological complexities (when a gene may belong to multiple annotation categories). The ``foldChange`` argument will add coloring of expression to our genes, while the ``showCategory`` argument will show you the number of enriched terms to display:
 
@@ -1485,12 +1509,25 @@ head(res_sig_fc)
 cnetplot(res_sig_ePA, 
          foldChange = res_sig_fc)
 ```
-When we have several categories, the ``emapplot`` can get quite busy. An alternative visualization is the ``heatplot``, a heatmap plot showing the different functional classifications:
+
+<details>
+  <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+
+![](https://github.com/BDC-training/images/blob/main/CG_ret_cnetplot.png)
+
+</details>
+
+
+An alternative visualization is the ``heatplot``, a heatmap plot showing the different functional classifications:
 
 ```r
 heatplot(res_sig_ePA,
          foldChange = res_sig_fc)
 ```
+<details>
+  <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
+
+![](https://github.com/BDC-training/images/blob/main/CG_ret_heatmap.png)
 
 </details>
 
