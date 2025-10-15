@@ -279,7 +279,7 @@ Now let's read the counts and the metadata. **<font color="SteelBlue"> In the co
 ```r
 # Reading the counts data
 
-counts<-read.table("WRITE_THE_NAME_OF_THE_COUNTS_FILE", sep="\t",
+counts<-read.table("covid_counts.tsv", sep="\t",
                    header=T, row.names=1, as.is=T)
 # Inspecting the file
 head(counts)
@@ -336,7 +336,7 @@ FAM138A               0
 
 # Reading the sample information (metadata)
 
-sampleInfo<-read.table("WRITE_THE_NAME_OF_THE_METADATA_FILE", sep="\t",
+sampleInfo<-read.table("covid_metadata.tsv", sep="\t",
                    header=T, row.names=1, as.is=T)
 sampleInfo
 
@@ -792,7 +792,7 @@ SRR14267566     adult
 
 ```r
 # Defining the colors to use - SELECT THE COLORS TO BE USED
-annotation_colors <- list(Group = c(adult="TYPE_YOUR_COLOR_HERE", pediatric="TYPE_YOUR_COLOR_HERE"))
+annotation_colors <- list(Group = c(adult="red", pediatric="blue"))
 annotation_colors
 ```
 
@@ -908,7 +908,7 @@ It is important to remember that since we are doing a lot of tests, as many test
 
 ```r
 # Padjusted histogram - SELECT THE BREAKS AND COLORS TO USE
-hist(res$padj, breaks=TYPE_A_NUMBER_HERE, col="TYPE_A_COLOR_HERE", border="TYPE_A_COLOR_HERE", main="child_vs_adult", xlab="padj")
+hist(res$padj, breaks=100, col="yellow", border="black", main="child_vs_adult", xlab="padj")
 ```
 
 <details>
@@ -1034,7 +1034,7 @@ We can filter our significant genes based on the ``false discovery rate`` (FDR).
 
 ```r
 # Selecting significant genes - SELECT THE THRESHOLD TO USE
-sig <- which(res$padj < TYPE_AN_FDR_THRESHOLD_HERE)
+sig <- which(res$padj < 0.01)
 sig
 ```
 <details>
@@ -1122,36 +1122,6 @@ BATF3     40.2398        3.26007  0.630897   5.16736 2.37426e-07 4.86443e-04
 KDR       48.3249        3.41633  0.594774   5.74391 9.25149e-09 5.21252e-05
 TRIM31   894.8934        3.42141  0.587097   5.82766 5.62091e-09 4.22262e-05
 TNIP3    123.9705        3.62437  0.685931   5.28386 1.26488e-07 4.86443e-04
-```
-</details>
-
-Replace ``log2FoldChange`` with ``padj``. You will have your list sorted by padj. The top genes may or not be the same.
-
-<details>
-  <summary><font color="SteelBlue"><i>Click here for output</i></font></summary>
-
-```{console}
-res_sig_sorted<-res_sig[order(res_sig$padj),]
-res_sig_sorted
-```
-
-```{console}
-log2 fold change (MLE): condition pediatric vs adult
-Wald test p-value: condition pediatric vs adult
-DataFrame with 97 rows and 6 columns
-           baseMean log2FoldChange     lfcSE      stat      pvalue        padj
-          <numeric>      <numeric> <numeric> <numeric>   <numeric>   <numeric>
-YWHAEP1     64.7893       -6.93362  1.033734  -6.70735 1.98185e-11 4.46649e-07
-AKR1C3     333.0180       -1.41125  0.225245  -6.26539 3.71898e-10 4.19073e-06
-TRIM31     894.8934        3.42141  0.587097   5.82766 5.62091e-09 4.22262e-05
-KDR         48.3249        3.41633  0.594774   5.74391 9.25149e-09 5.21252e-05
-CLCNKB     238.8856       -3.25651  0.617002  -5.27797 1.30626e-07 4.86443e-04
-...             ...            ...       ...       ...         ...         ...
-HBG1       150.4307       -2.88671  0.703055  -4.10595 4.02650e-05  0.00965374
-SOCS2-AS1   12.4797        2.80607  0.683309   4.10659 4.01537e-05  0.00965374
-TSKU       568.5625       -1.69189  0.413217  -4.09442 4.23226e-05  0.00990385
-FHOD3      176.1418       -2.28741  0.558885  -4.09281 4.26181e-05  0.00990385
-CYP2B6     419.8018       -1.99239  0.486809  -4.09276 4.26265e-05  0.00990385
 ```
 </details>
 
@@ -1300,9 +1270,9 @@ EnhancedVolcano(res,                                  # data to plot
                 lab = rownames(res),                  # labels (protein name)
                 x = "log2FoldChange",                 # value to plot in the X-axis
                 y = "pvalue",                         # value to plot in the Y-axis
-                pCutoff = ADD_YOUR_THRESHOLD_HERE,    # cut off for the pvalue
-                FCcutoff = ADD_YOUR_THRESHOLD_HERE,   # cut off for the fold change
-                title = "ADD_YOUR_TITLE_HERE",        # Title of the plot
+                pCutoff = 0.001,                      # cut off for the pvalue
+                FCcutoff = 2,                         # cut off for the fold change
+                title = "DE expression: early mucosal immune response in children compared with adults",        # Title of the plot
                 subtitle = NULL,                      # Remove subtitle to create more space for the plot
                 caption = NULL,                       # Remove caption to create more space for the plot
                                                        # (if you remove this line you will get the number of proteins plotted)
