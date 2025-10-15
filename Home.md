@@ -252,14 +252,14 @@ Let’s load the packages we will be using:
 ```r
 # Install them first if you don't have them already
 #
-# if (!require("BiocManager", quietly = TRUE))
-#    install.packages("BiocManager")
-# BiocManager::install("DESeq2")
-# BiocManager::install('EnhancedVolcano')
-#
-# install.packages("pheatmap")
-# install.packages("knitr")
-# install.packages("tidyverse")
+ if (!require("BiocManager", quietly = TRUE))
+    install.packages("BiocManager")
+ BiocManager::install("DESeq2")
+ BiocManager::install('EnhancedVolcano')
+
+ install.packages("pheatmap")
+ install.packages("knitr")
+ install.packages("tidyverse")
 
 
 # Load required packages
