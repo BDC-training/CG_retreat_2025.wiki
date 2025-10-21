@@ -820,7 +820,7 @@ $Group
 
 ```r
 # Plotting the distances
-pheatmap(sampleDistMtx, cluster_rows=sampleDist, cluster_cols=sampleDist,
+pheatmap(sampleDistMtx, 
          main="Sample distances", fontsize_row=12,
          annotation_col=annotation_col, annotation_colors=annotation_colors)
 ```
